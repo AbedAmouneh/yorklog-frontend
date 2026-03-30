@@ -9,6 +9,7 @@ import LogHours from './pages/LogHours/index.jsx';
 import History from './pages/History/index.jsx';
 import Approvals from './pages/Approvals/index.jsx';
 import Reports from './pages/Reports/index.jsx';
+import Projects from './pages/Projects/index.jsx';
 import Admin from './pages/Admin/index.jsx';
 
 const ProtectedRoute = ({ children, roles }) => {
@@ -39,6 +40,11 @@ const AppRoutes = () => {
         <Route path="reports" element={
           <ProtectedRoute roles={['dept_manager', 'hr_finance', 'super_admin']}>
             <Reports />
+          </ProtectedRoute>
+        } />
+        <Route path="projects" element={
+          <ProtectedRoute roles={['dept_manager', 'super_admin']}>
+            <Projects />
           </ProtectedRoute>
         } />
         <Route path="admin/*" element={

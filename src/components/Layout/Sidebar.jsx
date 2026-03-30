@@ -6,6 +6,7 @@ import {
   CalendarDays,
   CheckSquare,
   BarChart3,
+  FolderKanban,
   Settings,
   LogOut,
   ChevronRight,
@@ -17,6 +18,7 @@ const NAV = [
   { to: '/history', label: 'My History', icon: CalendarDays },
   { to: '/approvals', label: 'Approvals', icon: CheckSquare, guard: (u) => isManager(u) },
   { to: '/reports', label: 'Reports', icon: BarChart3, guard: (u) => isManager(u) || isHR(u) },
+  { to: '/projects', label: 'Projects', icon: FolderKanban, guard: (u) => isManager(u) },
   { to: '/admin', label: 'Admin', icon: Settings, guard: (u) => isAdmin(u) },
 ];
 
