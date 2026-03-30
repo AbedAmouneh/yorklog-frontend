@@ -90,6 +90,16 @@ export const departmentsApi = {
   update: (id, data) => api.patch(`/departments/${id}`, data),
 };
 
+// ── Tasks ─────────────────────────────────────────────────────────────────────
+export const tasksApi = {
+  getMyTasks: (params) => api.get('/tasks/my', { params }),
+  getAll: (params) => api.get('/tasks', { params }),
+  create: (data) => api.post('/tasks', data),
+  update: (id, data) => api.patch(`/tasks/${id}`, data),
+  complete: (id, data) => api.post(`/tasks/${id}/complete`, data),
+  delete: (id) => api.delete(`/tasks/${id}`),
+};
+
 // ── Teams (org_admin / hr_finance) ────────────────────────────────────────────
 export const teamsApi = {
   create: (data) => api.post('/teams', data),

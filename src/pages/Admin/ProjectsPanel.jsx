@@ -4,8 +4,160 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import toast from 'react-hot-toast';
-import { projectsApi, usersApi } from '../../lib/api.js';
-import { Plus, X, ChevronDown, ChevronUp, Edit2, Users, Zap } from 'lucide-react';
+import { format, parseISO } from 'date-fns';
+import { projectsApi, usersApi, tasksApi } from '../../lib/api.js';
+import { Plus, X, ChevronDown, ChevronUp, Edit2, Users, Zap, ListTodo, Circle, PlayCircle, CheckSquare } from 'lucide-react';
+
+const TASK_STATUS_META = {
+  todo: { label: 'To Do', icon: Circle, bg: 'bg-slate-100 text-slate-600' },
+  in_progress: { label: 'In Progress', icon: PlayCircle, bg: 'bg-blue-100 text-blue-700' },
+  done: { label: 'Done', icon: CheckSquare, bg: 'bg-green-100 text-green-700' },
+};
+
+function AssignTaskModal({ project, onClose }) {
+  const qc = useQueryClient();
+  const [title, setTitle] = useState('');
+  const [desc, setDesc] = useState('');
+  const [assignedToId, setAssignedToId] = useState('');
+  const [taskTypeId, setTaskTypeId] = useState('');
+  const [dueDate, setDueDate] = useState('');
+  const [estimatedHours, setEstimatedHours] = useState('');
+  const [error, setError] = useState('');
+
+  const members = project.assignments?.map((a) => a.user).filter(Boolean) ?? [];
+  const taskTypes = project.taskTypes ?? [];
+
+  const mutation = useMutation({
+    mutationFn: () => tasksApi.create({
+      title: title.trim(),
+      description: desc.trim() || undefined,
+      projectId: project.id,
+      assignedToId: assignedToId || undefined,
+      taskTypeId: taskTypeId || undefined,
+      dueDate: dueDate || undefined,
+      estimatedHours: estimatedHours ? parseFloat(estimatedHours) : undefined,
+    }),
+    onSuccess: () => {
+      toast.success('Task assigned!');
+      qc.invalidateQueries({ queryKey: ['project-assigned-tasks', project.id] });
+      onClose();
+    },
+    onError: (e) => setError(e.response?.data?.error?.message || 'Could not create task.'),
+  });
+
+  return (
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
+        <div className="flex items-center justify-between p-5 border-b border-slate-100">
+          <div>
+            <h3 className="font-bold text-slate-800">Assign Task</h3>
+            <p className="text-xs text-slate-400 mt-0.5">{project.name}</p>
+          </div>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600"><X size={18} /></button>
+        </div>
+        <div className="p-5 space-y-4">
+          <div>
+            <label className="label">Task title *</label>
+            <input value={title} onChange={(e) => setTitle(e.target.value)}
+              placeholder="What needs to be done?" className="input" />
+          </div>
+          <div>
+            <label className="label">Assign to *</label>
+            <select value={assignedToId} onChange={(e) => setAssignedToId(e.target.value)} className="input">
+              <option value="">— Select employee —</option>
+              {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+            </select>
+            {members.length === 0 && (
+              <p className="text-xs text-amber-600 mt-1">No employees assigned to this project yet.</p>
+            )}
+          </div>
+          {taskTypes.length > 0 && (
+            <div>
+              <label className="label">Category <span className="font-normal text-slate-400">(optional)</span></label>
+              <select value={taskTypeId} onChange={(e) => setTaskTypeId(e.target.value)} className="input">
+                <option value="">— None —</option>
+                {taskTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              </select>
+            </div>
+          )}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="label">Due date <span className="font-normal text-slate-400">(opt.)</span></label>
+              <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="input" />
+            </div>
+            <div>
+              <label className="label">Est. hours <span className="font-normal text-slate-400">(opt.)</span></label>
+              <input type="number" min="0.25" max="999" step="0.25" value={estimatedHours}
+                onChange={(e) => setEstimatedHours(e.target.value)} placeholder="e.g. 4" className="input" />
+            </div>
+          </div>
+          <div>
+            <label className="label">Description <span className="font-normal text-slate-400">(optional)</span></label>
+            <textarea value={desc} onChange={(e) => setDesc(e.target.value)}
+              placeholder="Any extra context…" rows={2} className="input resize-none" />
+          </div>
+          {error && <p className="text-xs text-red-500">{error}</p>}
+        </div>
+        <div className="flex gap-3 p-5 pt-0">
+          <button onClick={onClose} className="btn-secondary flex-1 justify-center">Cancel</button>
+          <button onClick={() => mutation.mutate()}
+            disabled={!title.trim() || !assignedToId || mutation.isPending}
+            className="btn-primary flex-1 justify-center disabled:opacity-50">
+            {mutation.isPending ? 'Assigning…' : 'Assign Task'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AssignedTasksSection({ project }) {
+  const qc = useQueryClient();
+  const { data } = useQuery({
+    queryKey: ['project-assigned-tasks', project.id],
+    queryFn: () => tasksApi.getAll({ projectId: project.id }).then((r) => r.data),
+  });
+  const tasks = data?.tasks ?? [];
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => tasksApi.delete(id),
+    onSuccess: () => {
+      toast.success('Task removed.');
+      qc.invalidateQueries({ queryKey: ['project-assigned-tasks', project.id] });
+    },
+  });
+
+  if (tasks.length === 0) return (
+    <p className="text-xs text-slate-400 py-2 text-center">No tasks assigned yet.</p>
+  );
+
+  return (
+    <div className="space-y-2">
+      {tasks.map((t) => {
+        const meta = TASK_STATUS_META[t.status] ?? TASK_STATUS_META.todo;
+        return (
+          <div key={t.id} className="flex items-start gap-2 text-sm py-1.5">
+            <div className="flex-1 min-w-0">
+              <p className={`font-medium text-slate-700 ${t.status === 'done' ? 'line-through text-slate-400' : ''}`}>{t.title}</p>
+              <div className="flex items-center gap-2 text-xs text-slate-400 mt-0.5 flex-wrap">
+                <span>{t.assignedTo?.name}</span>
+                {t.dueDate && <span>· Due {format(parseISO(t.dueDate), 'd MMM')}</span>}
+                {t.estimatedHours && <span>· ~{t.estimatedHours}h</span>}
+              </div>
+            </div>
+            <span className={`text-xs px-2 py-0.5 rounded-full font-semibold shrink-0 ${meta.bg}`}>{meta.label}</span>
+            {t.status !== 'done' && (
+              <button onClick={() => deleteMutation.mutate(t.id)}
+                className="text-slate-300 hover:text-red-500 transition-colors shrink-0">
+                <X size={13} />
+              </button>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 const projectSchema = z.object({
   name: z.string().min(2),
@@ -211,8 +363,10 @@ function TasksSection({ project }) {
 function ProjectRow({ project }) {
   const qc = useQueryClient();
   const [expanded, setExpanded] = useState(false);
+  const [expandedTab, setExpandedTab] = useState('tasks'); // 'tasks' | 'types'
   const [showEdit, setShowEdit] = useState(false);
   const [showAssign, setShowAssign] = useState(false);
+  const [showAssignTask, setShowAssignTask] = useState(false);
 
   const archiveMutation = useMutation({
     mutationFn: () => projectsApi.update(project.id, { status: project.status === 'active' ? 'archived' : 'active' }),
@@ -224,6 +378,7 @@ function ProjectRow({ project }) {
     <>
       {showEdit && <ProjectForm editProject={project} onClose={() => setShowEdit(false)} />}
       {showAssign && <AssignModal project={project} onClose={() => setShowAssign(false)} />}
+      {showAssignTask && <AssignTaskModal project={project} onClose={() => setShowAssignTask(false)} />}
 
       <div className={`card ${project.status === 'archived' ? 'opacity-60' : ''}`}>
         <div className="flex items-start gap-3">
@@ -246,7 +401,10 @@ function ProjectRow({ project }) {
           </div>
           <div className="flex gap-1 shrink-0">
             <button onClick={() => setShowAssign(true)} className="btn-ghost text-xs gap-1 py-1.5 px-2" title="Assign employees">
-              <Users size={13} /> Assign
+              <Users size={13} /> People
+            </button>
+            <button onClick={() => setShowAssignTask(true)} className="btn-ghost text-xs gap-1 py-1.5 px-2" title="Assign a task">
+              <ListTodo size={13} /> Task
             </button>
             <button onClick={() => setShowEdit(true)} className="p-1.5 text-slate-400 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition-colors">
               <Edit2 size={14} />
@@ -263,7 +421,25 @@ function ProjectRow({ project }) {
             </button>
           </div>
         </div>
-        {expanded && <TasksSection project={project} />}
+        {expanded && (
+          <div className="mt-4 border-t border-slate-100 pt-4">
+            <div className="flex gap-2 mb-4">
+              <button onClick={() => setExpandedTab('tasks')}
+                className={`text-xs px-3 py-1.5 rounded-full font-semibold transition-all ${expandedTab === 'tasks' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+                Assigned Tasks
+              </button>
+              <button onClick={() => setExpandedTab('types')}
+                className={`text-xs px-3 py-1.5 rounded-full font-semibold transition-all ${expandedTab === 'types' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+                Task Categories
+              </button>
+            </div>
+            {expandedTab === 'tasks' ? (
+              <AssignedTasksSection project={project} />
+            ) : (
+              <TasksSection project={project} />
+            )}
+          </div>
+        )}
       </div>
     </>
   );

@@ -11,6 +11,7 @@ import Approvals from './pages/Approvals/index.jsx';
 import Reports from './pages/Reports/index.jsx';
 import Projects from './pages/Projects/index.jsx';
 import Teams from './pages/Teams/index.jsx';
+import MyTasks from './pages/MyTasks/index.jsx';
 import Admin from './pages/Admin/index.jsx';
 
 const ProtectedRoute = ({ children, roles }) => {
@@ -31,6 +32,7 @@ const AppRoutes = () => {
 
       <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
         <Route index element={<Dashboard />} />
+        <Route path="my-tasks" element={<MyTasks />} />
         <Route path="log-hours" element={<LogHours />} />
         <Route path="history" element={<History />} />
         <Route path="approvals" element={

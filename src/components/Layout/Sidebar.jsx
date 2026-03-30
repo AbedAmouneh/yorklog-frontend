@@ -11,10 +11,12 @@ import {
   Settings,
   LogOut,
   ChevronRight,
+  ListTodo,
 } from 'lucide-react';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, exact: true },
+  { to: '/my-tasks', label: 'My Tasks', icon: ListTodo, guard: (u) => u?.role === 'employee' },
   { to: '/log-hours', label: 'Log Hours', icon: Clock },
   { to: '/history', label: 'My History', icon: CalendarDays },
   { to: '/approvals', label: 'Approvals', icon: CheckSquare, guard: (u) => isManager(u) },
