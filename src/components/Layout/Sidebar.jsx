@@ -26,9 +26,9 @@ const NAV = [
 
 const ROLE_LABELS = {
   employee: 'Employee',
-  dept_manager: 'Manager',
+  dept_manager: 'Team Leader',
   hr_finance: 'HR / Finance',
-  org_admin: 'Org Admin',
+  org_admin: 'Manager',
   super_admin: 'Super Admin',
 };
 

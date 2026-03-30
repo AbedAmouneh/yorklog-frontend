@@ -6,9 +6,9 @@ import { Users, UserPlus, ArrowRight, X, Edit2 } from 'lucide-react';
 
 const ROLE_LABELS = {
   employee: 'Employee',
-  dept_manager: 'Manager',
+  dept_manager: 'Team Leader',
   hr_finance: 'HR / Finance',
-  org_admin: 'Org Admin',
+  org_admin: 'Manager',
   super_admin: 'Super Admin',
 };
 
@@ -128,7 +128,7 @@ function SetManagerModal({ dept, onClose }) {
               ))}
             </select>
             {managers.length === 0 && (
-              <p className="text-xs text-slate-400 mt-1">No dept_manager users found. Create one in Admin → Users first.</p>
+              <p className="text-xs text-slate-400 mt-1">No Team Leader users found. Create one in Admin → Users first.</p>
             )}
           </div>
           <div className="flex gap-3">
