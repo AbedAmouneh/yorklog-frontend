@@ -92,6 +92,7 @@ export const departmentsApi = {
 
 // ── Teams (org_admin / hr_finance) ────────────────────────────────────────────
 export const teamsApi = {
+  create: (data) => api.post('/teams', data),
   getAll: () => api.get('/teams'),
   getManagers: () => api.get('/teams/managers'),
   setManager: (deptId, managerId) => api.patch(`/teams/${deptId}/manager`, { managerId }),
