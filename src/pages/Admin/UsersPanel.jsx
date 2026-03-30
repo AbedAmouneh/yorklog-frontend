@@ -11,14 +11,14 @@ const createSchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
   password: z.string().min(6),
-  role: z.enum(['employee', 'dept_manager', 'hr_finance', 'super_admin']),
+  role: z.enum(['employee', 'dept_manager', 'hr_finance', 'org_admin', 'super_admin']),
   departmentId: z.string().min(1),
 });
 
 const editSchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
-  role: z.enum(['employee', 'dept_manager', 'hr_finance', 'super_admin']),
+  role: z.enum(['employee', 'dept_manager', 'hr_finance', 'org_admin', 'super_admin']),
   departmentId: z.string().min(1),
   password: z.string().optional(),
 });
@@ -27,6 +27,7 @@ const ROLE_LABELS = {
   employee: 'Employee',
   dept_manager: 'Dept. Manager',
   hr_finance: 'HR / Finance',
+  org_admin: 'Org Admin',
   super_admin: 'Super Admin',
 };
 
