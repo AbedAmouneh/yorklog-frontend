@@ -43,5 +43,9 @@ export const useAuth = () => {
 
 // Role helpers
 export const isAdmin = (user) => user?.role === 'super_admin';
-export const isManager = (user) => ['dept_manager', 'super_admin'].includes(user?.role);
+export const isOrgAdmin = (user) => ['org_admin', 'super_admin'].includes(user?.role);
+// isManager: anyone who can approve timesheets, manage projects, and view reports
+export const isManager = (user) => ['dept_manager', 'org_admin', 'super_admin'].includes(user?.role);
 export const isHR = (user) => ['hr_finance', 'super_admin'].includes(user?.role);
+// canManageTeams: org_admin + hr_finance (and super_admin)
+export const canManageTeams = (user) => ['hr_finance', 'org_admin', 'super_admin'].includes(user?.role);

@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { useAuth, isAdmin, isManager, isHR } from '../../lib/auth.jsx';
+import { useAuth, isAdmin, isManager, isHR, canManageTeams } from '../../lib/auth.jsx';
 import {
   LayoutDashboard,
   Clock,
@@ -7,6 +7,7 @@ import {
   CheckSquare,
   BarChart3,
   FolderKanban,
+  UsersRound,
   Settings,
   LogOut,
   ChevronRight,
@@ -19,6 +20,7 @@ const NAV = [
   { to: '/approvals', label: 'Approvals', icon: CheckSquare, guard: (u) => isManager(u) },
   { to: '/reports', label: 'Reports', icon: BarChart3, guard: (u) => isManager(u) || isHR(u) },
   { to: '/projects', label: 'Projects', icon: FolderKanban, guard: (u) => isManager(u) },
+  { to: '/teams', label: 'Teams', icon: UsersRound, guard: (u) => canManageTeams(u) },
   { to: '/admin', label: 'Admin', icon: Settings, guard: (u) => isAdmin(u) },
 ];
 
@@ -26,6 +28,7 @@ const ROLE_LABELS = {
   employee: 'Employee',
   dept_manager: 'Manager',
   hr_finance: 'HR / Finance',
+  org_admin: 'Org Admin',
   super_admin: 'Super Admin',
 };
 

@@ -10,6 +10,7 @@ import History from './pages/History/index.jsx';
 import Approvals from './pages/Approvals/index.jsx';
 import Reports from './pages/Reports/index.jsx';
 import Projects from './pages/Projects/index.jsx';
+import Teams from './pages/Teams/index.jsx';
 import Admin from './pages/Admin/index.jsx';
 
 const ProtectedRoute = ({ children, roles }) => {
@@ -33,18 +34,23 @@ const AppRoutes = () => {
         <Route path="log-hours" element={<LogHours />} />
         <Route path="history" element={<History />} />
         <Route path="approvals" element={
-          <ProtectedRoute roles={['dept_manager', 'super_admin']}>
+          <ProtectedRoute roles={['dept_manager', 'org_admin', 'super_admin']}>
             <Approvals />
           </ProtectedRoute>
         } />
         <Route path="reports" element={
-          <ProtectedRoute roles={['dept_manager', 'hr_finance', 'super_admin']}>
+          <ProtectedRoute roles={['dept_manager', 'org_admin', 'hr_finance', 'super_admin']}>
             <Reports />
           </ProtectedRoute>
         } />
         <Route path="projects" element={
-          <ProtectedRoute roles={['dept_manager', 'super_admin']}>
+          <ProtectedRoute roles={['dept_manager', 'org_admin', 'super_admin']}>
             <Projects />
+          </ProtectedRoute>
+        } />
+        <Route path="teams" element={
+          <ProtectedRoute roles={['hr_finance', 'org_admin', 'super_admin']}>
+            <Teams />
           </ProtectedRoute>
         } />
         <Route path="admin/*" element={
